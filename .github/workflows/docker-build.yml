@@ -34,7 +34,9 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked python -m pytest
       - name: Validate Compose example
-        run: docker compose config --no-env-resolution --quiet
+        run: |
+          cp .env.template .env
+          docker compose config --quiet
 
   container:
     name: Container (${{ matrix.arch }})
