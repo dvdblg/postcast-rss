@@ -3,13 +3,14 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from functools import cached_property
 from typing import Annotated, List, Optional
+from urllib.parse import quote
 
 from pydantic import AfterValidator, BaseModel, HttpUrl, computed_field
 from pydantic.functional_validators import field_validator
 from pydantic_extra_types.color import Color
 
 from ..core.config import settings
-from ..utils import unescape
+from ..utils import build_url, unescape
 
 UnescapedString = Annotated[str, AfterValidator(unescape)]
 
@@ -91,25 +92,20 @@ class PodcastEpisode(BaseModel):
     @computed_field
     @property
     def number(self) -> Optional[int | str]:
-        slug_parts = self.slug.split("-")
-        if slug_parts[0] == "ep":
-            return int(slug_parts[1])
-        elif slug_parts[:2] == ["morning", "weekend"]:
+        slug_parts = self.slug.split("-", 2)
+        if slug_parts[:2] == ["morning", "weekend"]:
             return "Weekend"
-        else:
-            return None
+        if slug_parts[0] == "ep" and len(slug_parts) > 1:
+            try:
+                return int(slug_parts[1])
+            except ValueError:
+                return None
+        return None
 
     @computed_field
     def type(self) -> str:
         """Return the type of the episode."""
-        if self.special:
-            return "bonus"
-        elif self.number == "Weekend":
-            return "bonus"
-        elif self.number is not None:
-            return "full"
-        else:
-            return "full"
+        return "bonus" if self.special or self.number == "Weekend" else "full"
 
     @computed_field
     @cached_property
@@ -140,8 +136,9 @@ class PodcastEpisode(BaseModel):
         ET.SubElement(item, "title").text = self.title
         ET.SubElement(item, "description").text = self.content_html or ""
         ET.SubElement(item, "itunes:summary").text = self.content_html or ""
-        if isinstance(self.number, int):
-            ET.SubElement(item, "itunes:episode").text = str(self.number)
+        episode_number = self.number
+        if isinstance(episode_number, int):
+            ET.SubElement(item, "itunes:episode").text = str(episode_number)
         ET.SubElement(item, "itunes:episodeType").text = self.type
 
         # Publication date in RSS format
@@ -184,7 +181,7 @@ class PodcastFeed(Podcast):
         """Add an episode to the feed."""
         self.episodes.append(episode)
 
-    def to_rss(self) -> ET.Element:
+    def to_rss(self, feed_url: str) -> ET.Element:
         """Convert the podcast feed to an RSS XML element."""
         rss = ET.Element(
             "rss",
@@ -201,14 +198,17 @@ class PodcastFeed(Podcast):
         ET.SubElement(
             channel,
             "atom:link",
-            href=str(self.image),
+            href=feed_url,
             rel="self",
             type="application/rss+xml",
         )
 
         # Add podcast metadata
+        podcast_url = build_url(
+            settings.ILPOST_BASE_URL, "podcasts", quote(self.slug, safe="")
+        )
         ET.SubElement(channel, "title").text = self.title
-        ET.SubElement(channel, "link").text = str(self.image)
+        ET.SubElement(channel, "link").text = f"{podcast_url}/"
         ET.SubElement(channel, "description").text = self.description
         ET.SubElement(channel, "language").text = settings.FEED_LANGUAGE
         ET.SubElement(channel, "itunes:author").text = self.author
@@ -223,9 +223,9 @@ class PodcastFeed(Podcast):
 
         return rss
 
-    def to_rss_string(self) -> str:
+    def to_rss_string(self, feed_url: str) -> str:
         """Convert the podcast feed to an RSS XML string."""
-        rss = self.to_rss()
+        rss = self.to_rss(feed_url)
 
         # Generate prettified XML string with declaration
         ET.indent(rss, space="\t", level=0)
