@@ -1,12 +1,8 @@
-# from dotenv import load_dotenv
-import os
 from pathlib import Path
 
 from appdirs import user_config_dir
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-# load_dotenv()
 
 
 class Settings(BaseSettings):

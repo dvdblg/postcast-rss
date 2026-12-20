@@ -1,0 +1,7 @@
+services:
+  postcast-rss:
+    image: ghcr.io/dvdblg/postcast-rss:latest
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
