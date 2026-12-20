@@ -1,6 +1,9 @@
 services:
   postcast-rss:
     image: ghcr.io/dvdblg/postcast-rss:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
     env_file: .env
     ports:
       - "8000:8000"
