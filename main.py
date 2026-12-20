@@ -30,6 +30,11 @@ WEB_DIR = Path(__file__).resolve().parent / "postcast_rss" / "web"
 app.mount("/catalog/assets", StaticFiles(directory=WEB_DIR / "assets"))
 
 
+@app.get("/robots.txt", response_class=FileResponse, include_in_schema=False)
+async def robots_txt():
+    return FileResponse(WEB_DIR / "robots.txt", media_type="text/plain")
+
+
 @app.get("/catalog/", response_class=FileResponse, include_in_schema=False)
 async def catalog():
     return FileResponse(WEB_DIR / "index.html", media_type="text/html")

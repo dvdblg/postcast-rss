@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-install-project --no-dev
 
-COPY pyproject.toml uv.lock README.md main.py ./
+COPY pyproject.toml uv.lock README.md main.py uvicorn-log.json ./
 COPY postcast_rss ./postcast_rss
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
@@ -22,4 +22,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 USER app
 EXPOSE 8000
-CMD ["fastapi", "run", "--host", "0.0.0.0", "/app/main.py"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--log-config", "uvicorn-log.json"]
