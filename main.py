@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from postcast_rss.api.routers import podcasts
 from postcast_rss.core.config import settings
@@ -21,6 +25,14 @@ app.add_middleware(
 
 # Include API router
 app.include_router(podcasts.router)
+
+WEB_DIR = Path(__file__).resolve().parent / "postcast_rss" / "web"
+app.mount("/catalog/assets", StaticFiles(directory=WEB_DIR / "assets"))
+
+
+@app.get("/catalog/", response_class=FileResponse, include_in_schema=False)
+async def catalog():
+    return FileResponse(WEB_DIR / "index.html", media_type="text/html")
 
 
 @app.get("/")
