@@ -167,6 +167,13 @@ class PodcastEpisode(BaseModel):
         return item
 
 
+class PodcastEpisodePage(BaseModel):
+    items: list[PodcastEpisode]
+    page: int
+    page_size: int
+    total: int
+
+
 class PodcastFeed(Podcast):
     """IlPost Podcast to represent an RSS feed."""
 

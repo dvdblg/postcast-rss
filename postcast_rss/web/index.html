@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse Il Post podcasts and copy RSS links for your favorite podcast app.">
+  <title>Podcast Catalog · Postcast RSS</title>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <script type="module" src="assets/catalog.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="icon-rss" viewBox="0 0 24 24">
+      <path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9" />
+      <circle cx="5" cy="19" r="1" />
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="5.5" />
+      <path d="m15 15 4 4" />
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell brand">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-rss"></use></svg></span>
+      Postcast RSS
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">THE IL POST PODCAST DIRECTORY</p>
+        <h1 id="page-title">Podcast catalog</h1>
+        <p class="intro-text">Find an Il Post podcast, copy its RSS link, and add it to your favorite podcast app.</p>
+      </div>
+      <svg class="intro-art icon" aria-hidden="true"><use href="#icon-rss"></use></svg>
+    </section>
+
+    <form id="filters" aria-label="Filter podcasts" autocomplete="off">
+      <fieldset disabled>
+        <label class="search">
+          Search
+          <span class="search-input">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input id="query" type="search" placeholder="Title, author, or description">
+          </span>
+        </label>
+        <label>
+          Author
+          <select id="author"><option value="">All authors</option></select>
+        </label>
+        <label>
+          Publishing cadence
+          <select id="cadence"><option value="">Any cadence</option></select>
+        </label>
+        <label>
+          Access
+          <select id="access"><option value="">Any access level</option></select>
+        </label>
+      </fieldset>
+    </form>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <h2 id="results-title">Podcasts</h2>
+        <button id="reset" class="text-button" type="button" hidden>Clear filters</button>
+      </div>
+      <p class="results-count" id="results-count" role="status"></p>
+      <div id="catalog-state" class="catalog-state" hidden>
+        <p id="catalog-message" role="status">Loading podcasts…</p>
+        <button id="retry" class="button button-primary" type="button" hidden>Try again</button>
+      </div>
+      <noscript><p>Enable JavaScript to browse the catalog, or view the <a href="../podcasts/">podcast data</a>.</p></noscript>
+      <div id="podcasts" class="podcast-grid"></div>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>Postcast RSS</span>
+    <a href="../podcasts/">Catalog JSON</a>
+  </footer>
+
+  <p id="copy-status" class="visually-hidden" role="status"></p>
+  <dialog id="copy-dialog" aria-labelledby="copy-title" aria-describedby="copy-instructions">
+    <form method="dialog">
+      <h2 id="copy-title">Copy the RSS link</h2>
+      <p id="copy-instructions">Automatic copying isn’t available. Select and copy the link below.</p>
+      <label for="feed-url">RSS link</label>
+      <input id="feed-url" type="url" readonly>
+      <button class="button button-primary">Done</button>
+    </form>
+  </dialog>
+
+  <template id="podcast-card">
+    <article class="podcast-card">
+      <div class="card-header">
+        <div class="cover">
+          <svg class="icon" aria-hidden="true"><use href="#icon-rss"></use></svg>
+          <img alt="" loading="lazy" decoding="async">
+        </div>
+        <div>
+          <h3 class="podcast-title"></h3>
+          <p class="podcast-author"></p>
+        </div>
+      </div>
+      <ul class="podcast-meta" aria-label="Podcast details"></ul>
+      <p class="podcast-description"></p>
+      <div class="card-actions">
+        <a class="button button-secondary browse-episodes" href="episodes/">Browse episodes</a>
+        <button class="button button-primary copy-latest" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+          <span>Copy latest RSS</span>
+        </button>
+        <button class="button button-secondary copy-archive" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+          <span>Copy complete RSS</span>
+        </button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

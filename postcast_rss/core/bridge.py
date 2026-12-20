@@ -4,7 +4,7 @@ from typing import AsyncIterator, Dict, List, Optional, overload
 import aiohttp
 import requests
 
-from ..models.podcast import Podcast, PodcastEpisode
+from ..models.podcast import Podcast, PodcastEpisode, PodcastEpisodePage
 from ..models.user import IlPostUser, IlPostUserMetadata, IlPostUserSubscription
 from ..utils import build_url
 from ..utils.logging import setup_logging
@@ -135,6 +135,32 @@ class IlPostApi:
             self.login()
         return self._subscription_cache.token.get_secret_value()
 
+    async def get_episode_page(
+        self, podcast: str, *, page: int, page_size: int
+    ) -> PodcastEpisodePage:
+        items, total = await self._fetch_podcast_page(
+            podcast, page=page, page_size=page_size
+        )
+        return PodcastEpisodePage.model_validate(
+            {"items": items, "page": page, "page_size": page_size, "total": total}
+        )
+
+    async def _fetch_podcast_page(
+        self, podcast: Optional[str], *, page: int, page_size: int
+    ) -> tuple[list[dict], int]:
+        url = build_url(self.BASE_URL, self.ROUTE_PODCASTS, podcast)
+        async with aiohttp.ClientSession(headers={"token": self.auth_token}) as session:
+            async with session.get(
+                url, params={"hits": page_size, "pg": page}
+            ) as response:
+                if response.status != 200:
+                    raise UpstreamPodcastError(response.status, response.reason)
+                try:
+                    payload = await response.json()
+                    return payload["data"], payload["head"]["data"]["total"]
+                except (KeyError, TypeError, ValueError) as e:
+                    raise PodcastException("Failed to parse response from API") from e
+
     @overload
     async def recursive_podcast_get(
         self,
@@ -167,39 +193,21 @@ class IlPostApi:
         """
         Recursive function to get all podcasts from the API.
         """
-        url = build_url(self.BASE_URL, self.ROUTE_PODCASTS, podcast)
         ret_class = Podcast if podcast is None else PodcastEpisode
-        page_size = hits or 200
+        data, total_items = await self._fetch_podcast_page(
+            podcast, page=page, page_size=hits or 200
+        )
+        try:
+            for item in data:
+                yield ret_class.model_validate(item)
+                counter += 1
+                if hits is not None and counter >= hits:
+                    return
+        except ValueError as e:
+            raise PodcastException("Failed to parse response from API") from e
 
-        # Set the headers for the request
-        async with aiohttp.ClientSession(headers={"token": self.auth_token}) as session:
-            async with session.get(
-                url, params={"hits": page_size, "pg": page}
-            ) as response:
-                if response.status != 200:
-                    raise UpstreamPodcastError(response.status, response.reason)
-                try:
-                    response_data = await response.json()
-                    head = response_data["head"]["data"]
-                    data = response_data["data"]
-                    total_items = head["total"]
-
-                    for item in data:
-                        yield ret_class.model_validate(item)
-                        counter += 1
-
-                        # Stop if we've reached the requested hit limit
-                        if hits is not None and counter >= hits:
-                            return
-
-                    # If there are more episodes to fetch and we haven't reached the limit
-                    if counter < total_items and (hits is None or counter < hits):
-                        async for episode in self.recursive_podcast_get(
-                            podcast=podcast,
-                            page=page + 1,
-                            counter=counter,
-                            hits=hits,
-                        ):
-                            yield episode
-                except (KeyError, ValueError) as e:
-                    raise PodcastException("Failed to parse response from API") from e
+        if data and counter < total_items:
+            async for episode in self.recursive_podcast_get(
+                podcast=podcast, page=page + 1, counter=counter, hits=hits
+            ):
+                yield episode
