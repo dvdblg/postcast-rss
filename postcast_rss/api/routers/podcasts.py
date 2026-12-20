@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
 from ...core.bridge import IlPostApi
@@ -108,6 +108,7 @@ async def get_latest_episodes(
 
 @router.get("/{slug}/rss")
 async def get_rss_feed(
+    request: Request,
     slug: str,
     complete: bool = False,
 ) -> Response:
@@ -133,12 +134,14 @@ async def get_rss_feed(
         raise HTTPException(status_code=404, detail="No episodes found")
 
     return Response(
-        content=feed.to_rss_string(), media_type="application/rss+xml; charset=utf-8"
+        content=feed.to_rss_string(str(request.url)),
+        media_type="application/rss+xml; charset=utf-8",
     )
 
 
 @router.get("/{slug}/rss-complete")
 async def get_rss_feed_complete(
+    request: Request,
     slug: str,
 ) -> Response:
     """
@@ -161,5 +164,6 @@ async def get_rss_feed_complete(
         raise HTTPException(status_code=404, detail="No episodes found")
 
     return Response(
-        content=feed.to_rss_string(), media_type="application/rss+xml; charset=utf-8"
+        content=feed.to_rss_string(str(request.url)),
+        media_type="application/rss+xml; charset=utf-8",
     )
