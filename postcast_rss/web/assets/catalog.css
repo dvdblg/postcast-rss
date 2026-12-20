@@ -201,10 +201,47 @@ h2 { font-size: 1.45rem; letter-spacing: -.035em; }
   font-weight: 700;
 }
 .card-actions .button { flex: 1 1 auto; }
+a.button { text-decoration: none; }
+.card-actions .browse-episodes { flex-basis: 100%; }
 .button-primary { background: var(--olive); color: #fff; }
 .button-primary:hover { background: #405627; }
 .button-secondary { border-color: #aeb5a5; background: var(--surface); color: var(--olive); }
 .button-secondary:hover { background: var(--paper); }
+
+.site-header a.brand { text-decoration: none; }
+.episode-page { max-width: 56rem; }
+.back-link { display: inline-block; margin-top: 1rem; font-weight: 650; }
+.episode-page .intro { margin-top: 1rem; }
+.episode-page h1 { font-size: clamp(2.2rem, 6vw, 4rem); overflow-wrap: anywhere; }
+.episode-list {
+  display: grid;
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.episode {
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.episode-title { font-size: 1.05rem; }
+.episode-title a:hover { text-decoration-thickness: .14em; }
+.episode-meta { display: flex; flex-wrap: wrap; gap: .65rem; color: var(--muted); font-size: .85rem; }
+.episode-pagination {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .45rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+#previous-page { grid-column: 1; grid-row: 1; justify-self: start; }
+#page-count { grid-column: 2; grid-row: 1; }
+#next-page { grid-column: 3; grid-row: 1; justify-self: end; }
 
 .site-footer {
   display: flex;

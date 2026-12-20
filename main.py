@@ -35,6 +35,11 @@ async def catalog():
     return FileResponse(WEB_DIR / "index.html", media_type="text/html")
 
 
+@app.get("/catalog/episodes/", response_class=FileResponse, include_in_schema=False)
+async def episode_catalog():
+    return FileResponse(WEB_DIR / "episodes.html", media_type="text/html")
+
+
 @app.get("/")
 async def root():
     return {"message": "IL Post RSS Feed Generator", "docs": "/docs", "feeds": "/feeds"}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Episodes · Postcast RSS</title>
+  <link rel="stylesheet" href="../assets/catalog.css">
+  <script type="module" src="../assets/episodes.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="shell brand" href="../">
+      <span class="brand-mark">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9" />
+          <circle cx="5" cy="19" r="1" />
+        </svg>
+      </span>
+      Postcast RSS
+    </a>
+  </header>
+
+  <main class="shell episode-page">
+    <a class="back-link" href="../">← Back to podcast catalog</a>
+    <section class="intro" aria-labelledby="podcast-title">
+      <p class="eyebrow">IL POST PODCAST EPISODES</p>
+      <h1 id="podcast-title">Episodes</h1>
+      <p id="episode-author" class="intro-text" hidden></p>
+    </section>
+
+    <section class="results" aria-labelledby="episode-heading">
+      <div class="results-heading">
+        <h2 id="episode-heading">Episodes</h2>
+        <a id="download" class="button button-secondary" download hidden>Download all episodes (JSON)</a>
+      </div>
+      <p class="results-count" id="episode-count" role="status"></p>
+      <div id="episode-state" class="catalog-state" hidden>
+        <p id="episode-message" role="status"></p>
+        <button id="episode-retry" class="button button-primary" type="button" hidden>Try again</button>
+        <a id="first-page" class="button button-secondary" hidden>Go to first page</a>
+      </div>
+      <noscript><p>Enable JavaScript to browse podcast episodes.</p></noscript>
+      <ol id="episodes" class="episode-list" hidden></ol>
+      <nav id="episode-pagination" class="episode-pagination" aria-label="Episode pages" hidden>
+        <a id="previous-page" class="button button-secondary" rel="prev" hidden>Previous</a>
+        <span id="page-count"></span>
+        <a id="next-page" class="button button-secondary" rel="next" hidden>Next</a>
+      </nav>
+    </section>
+  </main>
+
+  <template id="episode">
+    <li class="episode">
+      <h3 class="episode-title"><a></a></h3>
+      <p class="episode-meta"><time></time><span class="episode-duration"></span></p>
+    </li>
+  </template>
+</body>
+</html>

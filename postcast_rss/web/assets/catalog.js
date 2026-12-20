@@ -115,9 +115,15 @@ function createCard(podcast) {
     metadata.append(item);
   }
 
+  const episodesPage = new URL("episodes/", location.href);
+  episodesPage.searchParams.set("podcast", podcast.slug);
+  const browse = card.querySelector(".browse-episodes");
+  browse.href = episodesPage.href;
+  browse.setAttribute("aria-label", `Browse episodes for ${podcast.title}`);
+
   const slug = encodeURIComponent(podcast.slug);
   bindCopy(card.querySelector(".copy-latest"), podcast.title, `${slug}/rss`);
-  bindCopy(card.querySelector(".copy-archive"), podcast.title, `${slug}/rss-complete`);
+  bindCopy(card.querySelector(".copy-archive"), podcast.title, `${slug}/rss?complete=true`);
   return card;
 }
 
