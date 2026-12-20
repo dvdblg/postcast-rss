@@ -47,17 +47,18 @@ async def list_podcasts(
     """
     List all podcasts
     """
+    if ilpost_api.is_expired:
+        raise HTTPException(status_code=401, detail="Subscription expired")
+
     try:
-        # Check if the subscription is expired
-        if ilpost_api.is_expired:
-            raise HTTPException(status_code=401, detail="Subscription expired")
-
         podcasts = await ilpost_api.get_podcasts(top_n=top_n)
-        if len(podcasts) == 0:
-            raise HTTPException(status_code=404, detail="No podcasts found")
-
     except Exception as e:
         raise HTTPException(status_code=500, detail="Internal server error") from e
+
+    if not podcasts:
+        raise HTTPException(status_code=404, detail="No podcasts found")
+
+    return podcasts
 
 
 @router.get("/{slug}")
