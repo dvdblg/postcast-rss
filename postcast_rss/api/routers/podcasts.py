@@ -6,6 +6,7 @@ from fastapi.responses import Response
 
 from ...core.bridge import IlPostApi
 from ...core.config import settings
+from ...core.exceptions import UpstreamPodcastError
 from ...models.podcast import Podcast, PodcastEpisode, PodcastFeed
 from ...utils.logging import setup_logging
 
@@ -47,11 +48,13 @@ async def list_podcasts(
     """
     List all podcasts
     """
-    if ilpost_api.is_expired:
-        raise HTTPException(status_code=401, detail="Subscription expired")
-
     try:
         podcasts = await ilpost_api.get_podcasts(top_n=top_n)
+    except UpstreamPodcastError as e:
+        status_code = e.status_code if 400 <= e.status_code < 600 else 502
+        raise HTTPException(
+            status_code=status_code, detail="Upstream podcast API request failed"
+        ) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail="Internal server error") from e
 

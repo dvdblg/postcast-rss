@@ -5,6 +5,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from postcast_rss.core.exceptions import UpstreamPodcastError
+
 NAMESPACES = {
     "atom": "http://www.w3.org/2005/Atom",
     "itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
@@ -111,8 +113,10 @@ def rss_feed(podcast_client, podcast_payload):
     return fetch_feed
 
 
-def test_list_podcasts_returns_results(podcast_client, podcast_payload):
+@pytest.mark.parametrize("is_expired", [False, True])
+def test_list_podcasts_returns_results(podcast_client, podcast_payload, is_expired):
     client, api = podcast_client
+    api.is_expired = is_expired
     api.get_podcasts.return_value = [podcast_payload]
 
     response = client.get("/podcasts/", params={"top_n": 1})
@@ -132,15 +136,24 @@ def test_list_podcasts_returns_404_for_empty_catalog(podcast_client):
     assert response.json() == {"detail": "No podcasts found"}
 
 
-def test_list_podcasts_returns_401_for_expired_subscription(podcast_client):
+@pytest.mark.parametrize(
+    ("upstream_status", "expected_status"),
+    [(401, 401), (402, 402), (403, 403), (429, 429), (503, 503), (204, 502)],
+)
+def test_list_podcasts_returns_upstream_error_status(
+    podcast_client, upstream_status, expected_status
+):
     client, api = podcast_client
     api.is_expired = True
+    api.get_podcasts.side_effect = UpstreamPodcastError(
+        upstream_status, "Upstream error"
+    )
 
     response = client.get("/podcasts/")
 
-    assert response.status_code == 401
-    assert response.json() == {"detail": "Subscription expired"}
-    api.get_podcasts.assert_not_awaited()
+    assert response.status_code == expected_status
+    assert response.json() == {"detail": "Upstream podcast API request failed"}
+    api.get_podcasts.assert_awaited_once_with(top_n=None)
 
 
 def test_list_podcasts_returns_500_for_upstream_failure(podcast_client):

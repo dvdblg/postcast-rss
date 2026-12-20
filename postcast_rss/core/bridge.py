@@ -9,7 +9,7 @@ from ..models.user import IlPostUser, IlPostUserMetadata, IlPostUserSubscription
 from ..utils import build_url
 from ..utils.logging import setup_logging
 from .config import settings
-from .exceptions import PodcastException
+from .exceptions import PodcastException, UpstreamPodcastError
 
 LOG = setup_logging(__name__)
 
@@ -177,10 +177,7 @@ class IlPostApi:
                 url, params={"hits": page_size, "pg": page}
             ) as response:
                 if response.status != 200:
-                    raise PodcastException(
-                        f"Failed to fetch data from API: {response.status} {response.reason}",
-                        response.status,
-                    )
+                    raise UpstreamPodcastError(response.status, response.reason)
                 try:
                     response_data = await response.json()
                     head = response_data["head"]["data"]
